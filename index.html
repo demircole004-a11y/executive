@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFAD Power BI - Yönetici Özeti (Executive Dashboard)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0d2240;
+  --blue:#0054a6;
+  --blue-light:#e8f0fb;
+  --orange:#f47920;
+  --orange-soft:rgba(244,121,32,.12);
+  --green-soft:#e8f5ee;
+  --green:#107c41;
+  --red-soft:#fdecea;
+  --red:#c0392b;
+  --purple:#7c3aed;
+  --gray:#8a8886;
+  --bg:#f3f2f1;
+  --glass:#ffffff;
+  --glass-border:#e1dfdd;
+  --text-primary:#252423;
+  --text-secondary:#605e5c;
+  --text-muted:#a19f9d;
+  --divider:#edebe9;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;color:var(--text-primary);}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(135deg,#002f6c 0%,#0054a6 100%);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+.tb-left{display:flex;align-items:center;gap:12px;}
+.tb-logo{background:#fff;border-radius:4px;padding:4px 10px;font-size:13px;font-weight:700;color:#0054a6;letter-spacing:.5px;}
+.tb-title{color:rgba(255,255,255,.95);font-size:14px;font-weight:600;letter-spacing:.2px;}
+.tb-right{display:flex;align-items:center;gap:16px;}
+.tb-update{font-size:11px;color:rgba(255,255,255,.7);}
+.tb-update b{color:rgba(255,255,255,.95);font-weight:600;}
+.tb-export{font-size:12px;font-weight:600;padding:6px 16px;border-radius:4px;border:none;background:var(--orange);color:#fff;cursor:pointer; transition: background 0.2s;}
+.tb-export:hover{background:#d4620f;}
+
+/* FILTERBAR */
+.filterbar{background:#fff;border-bottom:1px solid var(--glass-border);padding:10px 20px;display:flex;align-items:center;gap:16px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);}
+.f-lbl{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-secondary);}
+.f-sel{font-size:12px;font-weight:500;padding:6px 12px;border-radius:2px;border:1px solid #c8d4e8;background:#fff;color:var(--text-primary);cursor:pointer;outline:none;}
+.f-divider{width:1px;height:20px;background:var(--divider);}
+.f-apply{font-size:12px;font-weight:600;padding:6px 16px;border-radius:2px;border:none;background:var(--blue);color:#fff;cursor:pointer;}
+.refresh-badge{font-size:11px;color:var(--text-secondary);display:flex;align-items:center;gap:6px; margin-left:auto; font-weight:500;}
+.refresh-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* MAIN BODY */
+.body-wrap{padding:16px 20px;display:flex;flex-direction:column;gap:16px;}
+
+/* KPI CATEGORY HEADERS */
+.kpi-cat-title { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: -6px; margin-top: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--divider); }
+
+/* KPI GRID (5 Kolon) */
+.kpi-grid{display:grid;grid-template-columns:repeat(5, 1fr);gap:12px;}
+.kpi{background:var(--glass);border:1px solid var(--glass-border);border-radius:4px;padding:14px 16px; position:relative; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border-left:4px solid transparent;}
+.kpi-blue{border-left-color:var(--blue);} .kpi-orange{border-left-color:var(--orange);} .kpi-green{border-left-color:var(--green);} .kpi-red{border-left-color:var(--red);} .kpi-purple{border-left-color:var(--purple);} .kpi-gray{border-left-color:var(--gray);}
+.kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-secondary);margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.kpi-val{font-size:20px;font-weight:700;color:var(--text-primary);line-height:1;margin-bottom:6px; letter-spacing:-0.5px;}
+.kpi-sub{font-size:10px;font-weight:500;color:var(--text-secondary); display:flex; align-items:center; gap:4px;}
+.up{color:var(--green);} .dn{color:var(--red);}
+
+/* SECTION HEADERS */
+.sec-hdr{display:flex;align-items:center;gap:12px; margin-top:8px;}
+.sec-line{flex:1;height:1px;background:var(--divider);}
+.sec-title{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--blue); letter-spacing:.5px;}
+
+/* CHARTS GRIDS */
+.grid-top{display:grid;grid-template-columns:1.8fr 1fr;gap:16px; margin-top:8px;}
+.grid-bot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.card{background:var(--glass);border:1px solid var(--glass-border);border-radius:4px;padding:16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display:flex; flex-direction:column;}
+.c-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;}
+.c-title{font-size:14px;font-weight:600;color:var(--text-primary);}
+.c-meta{font-size:10px;font-weight:600;padding:2px 6px;border-radius:2px;background:var(--bg);color:var(--text-secondary); border:1px solid var(--divider);}
+
+/* HORIZONTAL DATA BARS */
+.b-list{display:flex; flex-direction:column; gap:10px; flex:1;}
+.b-row{display:flex; align-items:center; gap:12px;}
+.b-lbl{width:120px; font-size:11px; font-weight:600; color:var(--text-primary); text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0;}
+.b-trk{flex:1; background:var(--bg); height:22px; border-radius:2px; position:relative;}
+.b-fil{height:100%; border-radius:2px; display:flex; align-items:center; padding-left:8px;}
+.b-val{width:90px; font-size:11px; font-weight:700; color:var(--text-primary); text-align:right; flex-shrink:0;}
+
+/* PIE CHART LEGEND */
+.pie-wrap{display:flex; align-items:center; gap:20px; flex:1;}
+.pie-leg{display:flex; flex-direction:column; gap:8px; flex:1;}
+.pleg-item{display:flex; align-items:center; gap:6px; font-size:11px; font-weight:500; color:var(--text-primary);}
+.pleg-dot{width:10px; height:10px; border-radius:2px; flex-shrink:0;}
+.pleg-val{margin-left:auto; font-weight:700;}
+
+/* ALERTS */
+.alert-box{background:var(--red-soft); border-left:3px solid var(--red); padding:10px 12px; border-radius:2px; margin-top:auto;}
+.al-title{font-size:11px; font-weight:700; color:var(--red); margin-bottom:2px;}
+.al-desc{font-size:10px; color:var(--text-secondary); line-height:1.4;}
+
+</style>
+</head>
+<body>
+
+<div class="db">
+  <div class="topbar">
+    <div class="tb-left">
+      <span class="tb-logo">AFAD İş Zekası</span>
+      <span class="tb-title">Bütünleşik Yönetici Özeti (Executive Vision)</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-update">Son Güncelleme: <b>31 Mart 2026 · 15:06</b></span>
+      <button class="tb-export">PDF Rapor Al</button>
+    </div>
+  </div>
+
+  <div class="filterbar">
+    <span class="f-lbl">Dönem</span>
+    <select class="f-sel"><option>Tüm Zamanlar</option><option>2026 Yılı</option><option>Son 12 Ay</option></select>
+    <div class="f-divider"></div>
+    <span class="f-lbl">Görünüm</span>
+    <select class="f-sel"><option>Konsolide (Tümü)</option><option>Sadece Finansal</option><option>Sadece Kampanya</option></select>
+    <div class="f-divider"></div>
+    <span class="f-lbl">Para Birimi</span>
+    <select class="f-sel"><option>TRY (TCMB Karşılığı)</option><option>Orijinal Döviz</option></select>
+    <button class="f-apply">Filtreleri Uygula</button>
+    <span class="refresh-badge"><span class="refresh-dot"></span>Veri Akışı Aktif</span>
+  </div>
+
+  <div class="body-wrap">
+
+    <div class="kpi-cat-title">Finansal Performans Özeti</div>
+    <div class="kpi-grid">
+      <div class="kpi kpi-blue">
+        <div class="kpi-lbl">Toplam Toplanan Fon</div>
+        <div class="kpi-val">₺8.413.000.000</div>
+        <div class="kpi-sub"><span class="up">▲ %12</span> geçen yıla göre</div>
+      </div>
+      <div class="kpi kpi-orange">
+        <div class="kpi-lbl">TRY Cinsinden Fon</div>
+        <div class="kpi-val">₺7.500.000.000</div>
+        <div class="kpi-sub">Kasanın %89.1'i yerel</div>
+      </div>
+      <div class="kpi kpi-green">
+        <div class="kpi-lbl">Döviz Bazlı Girişler</div>
+        <div class="kpi-val">₺913.000.000</div>
+        <div class="kpi-sub">TCMB kurları ile hesaplı</div>
+      </div>
+      <div class="kpi kpi-green">
+        <div class="kpi-lbl">Başarılı İşlem Hacmi</div>
+        <div class="kpi-val">1.450.230 Adet</div>
+        <div class="kpi-sub">Kredi kartı kanalı</div>
+      </div>
+      <div class="kpi kpi-red">
+        <div class="kpi-lbl">Başarısız İşlem (K.Kartı)</div>
+        <div class="kpi-val">84.410 Adet</div>
+        <div class="kpi-sub"><span class="dn">▲ Ödeme ekranı kayıp %38</span></div>
+      </div>
+    </div>
+
+    <div class="kpi-cat-title">Bağışçı ve Sadakat Özeti</div>
+    <div class="kpi-grid">
+      <div class="kpi kpi-orange">
+        <div class="kpi-lbl">Toplam Tekil Bağışçı</div>
+        <div class="kpi-val">84.230 Kişi</div>
+        <div class="kpi-sub"><span class="up">▲ %9.4</span> sistem büyümesi</div>
+      </div>
+      <div class="kpi kpi-orange">
+        <div class="kpi-lbl">Kayıtlı Bağışçı</div>
+        <div class="kpi-val">60.770 Kişi</div>
+        <div class="kpi-sub">Sisteme entegre kitle</div>
+      </div>
+      <div class="kpi kpi-gray">
+        <div class="kpi-lbl">Anonim Bağışçı</div>
+        <div class="kpi-val">23.460 Kişi</div>
+        <div class="kpi-sub">Kayıtsız hızlı işlem</div>
+      </div>
+      <div class="kpi kpi-green">
+        <div class="kpi-lbl">Düzenli (Abone) Bağışçı</div>
+        <div class="kpi-val">12.450 Kişi</div>
+        <div class="kpi-sub"><span class="up">▲ %5.2</span> sadakat oranı artışı</div>
+      </div>
+      <div class="kpi kpi-purple">
+        <div class="kpi-lbl">Yurtdışı Katılım</div>
+        <div class="kpi-val">4.730 Kişi</div>
+        <div class="kpi-sub"><span class="up">▲ 64 Ülke</span> küresel erişim</div>
+      </div>
+    </div>
+
+    <div class="kpi-cat-title">Kampanya ve Operasyon Özeti</div>
+    <div class="kpi-grid">
+      <div class="kpi kpi-blue">
+        <div class="kpi-lbl">Aktif Kampanya Sayısı</div>
+        <div class="kpi-val">8 Adet</div>
+        <div class="kpi-sub">Sistemde devam edenler</div>
+      </div>
+      <div class="kpi kpi-blue">
+        <div class="kpi-lbl">Lider Kampanya (Deprem)</div>
+        <div class="kpi-val">₺4.870.000.000</div>
+        <div class="kpi-sub">Toplam fonun %57.8'i</div>
+      </div>
+      <div class="kpi kpi-red">
+        <div class="kpi-lbl">Pasif / Riskli Kampanya</div>
+        <div class="kpi-val">3 Adet</div>
+        <div class="kpi-sub"><span class="dn">Son 3 aydır hareketsiz</span></div>
+      </div>
+      <div class="kpi kpi-green">
+        <div class="kpi-lbl">Zirve Ay (Ramazan)</div>
+        <div class="kpi-val">₺2.140.000.000</div>
+        <div class="kpi-sub">Mevsimsel hacim rekoru</div>
+      </div>
+      <div class="kpi kpi-purple">
+        <div class="kpi-lbl">Lider İl (İstanbul)</div>
+        <div class="kpi-val">₺3.200.000.000</div>
+        <div class="kpi-sub">En yüksek bölgesel katkı</div>
+      </div>
+    </div>
+    
+    <div class="grid-top">
+      <div class="card">
+        <div class="c-head">
+          <span class="c-title">Aylık Konsolide Bağış Hacmi (TRY vs Döviz)</span>
+          <span class="c-meta">Son 12 Ay Analizi</span>
+        </div>
+        <div style="display:flex; gap:16px; margin-bottom:8px; font-size:11px; font-weight:600;">
+          <div style="display:flex; align-items:center; gap:4px; color:var(--blue);"><span style="width:10px;height:10px;background:var(--blue);border-radius:2px;"></span>TRY (Doğrudan)</div>
+          <div style="display:flex; align-items:center; gap:4px; color:var(--green);"><span style="width:10px;height:10px;background:var(--green);border-radius:2px;"></span>Döviz (TCMB Karşılığı)</div>
+        </div>
+        <div style="position:relative;height:190px;"><canvas id="c-trend"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <span class="c-title">Top 5 Kampanya Dağılımı</span>
+          <span class="c-meta">Hacimsel</span>
+        </div>
+        <div class="b-list" id="camp-area"></div>
+      </div>
+    </div>
+
+    <div class="grid-bot">
+      <div class="card">
+        <div class="c-head">
+          <span class="c-title">Bağışçı Profil Dağılımı</span>
+          <span class="c-meta">Finansal Karşılık</span>
+        </div>
+        <div class="pie-wrap">
+          <div style="position:relative; width:130px; height:130px;"><canvas id="c-pie"></canvas></div>
+          <div class="pie-leg" id="pie-leg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <span class="c-title">Bölgesel Kaynaklar</span>
+          <span class="c-meta">Top İl ve Ülke</span>
+        </div>
+        <div class="b-list" id="geo-area"></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <span class="c-title">Operasyonel Risk (İşlem Hataları)</span>
+          <span class="c-meta">Başarısız İşlem: 84.410</span>
+        </div>
+        <div class="b-list" id="err-area"></div>
+        <div class="alert-box">
+          <div class="al-title">Kritik Huni (Funnel) Kaybı</div>
+          <div class="al-desc">Ödeme ekranına gelen kullanıcıların <b>%38'i</b> işlemi tamamlamadan ayrılıyor. Yetersiz bakiye ve Banka reddi ana sebepler.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// --- CHART.JS AYARLARI ---
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#605e5c';
+Chart.defaults.plugins.tooltip.backgroundColor = '#252423';
+Chart.defaults.plugins.tooltip.padding = 10;
+
+// 1. AYLIK TREND (Line Chart)
+const M12=['Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara','Oca','Şub','Mar'];
+new Chart(document.getElementById('c-trend'),{
+  type:'line',
+  data:{
+    labels:M12,
+    datasets:[
+      {label:'TRY',data:[480000000, 510000000, 490000000, 750000000, 520000000, 480000000, 505000000, 610000000, 850000000, 580000000, 675000000, 1050000000],borderColor:'#0054a6',backgroundColor:'rgba(0,84,166,.1)',fill:true,borderWidth:2.5,pointRadius:0,tension:.4},
+      {label:'Döviz',data:[56000000, 62500000, 52800000, 90500000, 64200000, 52500000, 61000000, 70800000, 108000000, 66500000, 93000000, 135200000],borderColor:'#107c41',backgroundColor:'rgba(16,124,65,.1)',fill:true,borderWidth:2.5,pointRadius:0,tension:.4}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:c=>`${c.dataset.label}: ₺${c.parsed.y.toLocaleString('tr-TR')}`}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'#edebe9'},ticks:{callback:v=>`₺${v.toLocaleString('tr-TR')}`}}}
+  }
+});
+
+// 2. TOP KAMPANYALAR (Data Bars)
+const camps = [
+  {n:'Deprem Bağışları', v:4870000000, c:'#0054a6'},
+  {n:'Filistin Yardım',  v:3100000000, c:'#0054a6'},
+  {n:'Yangın ve Sel',    v:224000000,  c:'#f47920'},
+  {n:'Gazze Zekat',      v:137000000,  c:'#107c41'},
+  {n:'Pakistan Yardım',  v:98000000,   c:'#8a8886'}
+];
+const cArea = document.getElementById('camp-area');
+const maxC = camps[0].v;
+camps.forEach(c => {
+  const pct = (c.v / maxC * 100).toFixed(1);
+  cArea.innerHTML += `
+    <div class="b-row">
+      <span class="b-lbl" title="${c.n}">${c.n}</span>
+      <div class="b-trk"><div class="b-fil" style="width:${pct}%; background:${c.c};"></div></div>
+      <span class="b-val">₺${c.v.toLocaleString('tr-TR')}</span>
+    </div>`;
+});
+
+// 3. BAĞIŞÇI PROFİLİ (Pie Chart)
+const prof = [
+  {l:'Kayıtlı', v:4200000000, c:'#0054a6'},
+  {l:'Düzenli (Abone)', v:2500000000, c:'#107c41'},
+  {l:'Anonim', v:1713000000, c:'#f47920'}
+];
+new Chart(document.getElementById('c-pie'), {
+  type: 'doughnut',
+  data: { labels: prof.map(d=>d.l), datasets: [{ data: prof.map(d=>d.v), backgroundColor: prof.map(d=>d.c), borderWidth: 2 }] },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'60%', plugins: { legend: { display:false }, tooltip: { callbacks: { label: c=>` ₺${c.parsed.toLocaleString('tr-TR')}` } } } }
+});
+const pLeg = document.getElementById('pie-leg');
+prof.forEach(p => {
+  pLeg.innerHTML += `<div class="pleg-item"><span class="pleg-dot" style="background:${p.c};"></span><span style="flex:1;">${p.l}</span><span class="pleg-val">₺${p.v.toLocaleString('tr-TR')}</span></div>`;
+});
+
+// 4. COĞRAFİ DAĞILIM (Top İl ve Ülke)
+const geos = [
+  {n:'İstanbul', v:3200000000, c:'#0054a6'},
+  {n:'Ankara',   v:1250000000, c:'#0054a6'},
+  {n:'İzmir',    v:840000000,  c:'#0054a6'},
+  {n:'Almanya',  v:345000000,  c:'#7c3aed'}, // Yurtdışı Mor
+  {n:'ABD',      v:185000000,  c:'#7c3aed'}
+];
+const gArea = document.getElementById('geo-area');
+const maxG = geos[0].v;
+geos.forEach(g => {
+  const pct = (g.v / maxG * 100).toFixed(1);
+  gArea.innerHTML += `
+    <div class="b-row">
+      <span class="b-lbl" style="width:70px;">${g.n}</span>
+      <div class="b-trk"><div class="b-fil" style="width:${pct}%; background:${g.c};"></div></div>
+      <span class="b-val" style="width:95px;">₺${g.v.toLocaleString('tr-TR')}</span>
+    </div>`;
+});
+
+// 5. İŞLEM HATALARI
+const errs = [
+  {l:'Yetersiz Bakiye', p:34, c:'#f47920'},
+  {l:'Banka Reddi',     p:22, c:'#f47920'},
+  {l:'3D Secure Hata',  p:18, c:'#c0392b'},
+  {l:'Kart Bitimi',     p:14, c:'#f47920'}
+];
+const eArea = document.getElementById('err-area');
+errs.forEach(e => {
+  eArea.innerHTML += `
+    <div class="b-row" style="gap:8px;">
+      <span class="b-lbl" style="width:100px;">${e.l}</span>
+      <div class="b-trk" style="height:16px;"><div class="b-fil" style="width:${e.p*2.5}%; background:${e.c};"></div></div>
+      <span class="b-val" style="width:30px;">%${e.p}</span>
+    </div>`;
+});
+
+</script>
+</body>
+</html>
